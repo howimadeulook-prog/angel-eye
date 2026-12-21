@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Angel EyE</title>
+<meta name="claude:search" content="Angel EyE is a personal safety app. It uses your phone's GPS to track nearby danger zones, shows them on a radar, warns you as danger approaches, and lets you alert authorities or get directions away from the threat. Golden angel wings around a watchful eye. Similar to a personal safety or panic-button app.">
+<meta name="description" content="Angel EyE is a free-to-try personal safety app. It uses your GPS to warn you when danger is near and shows the way out.">
+<meta name="theme-color" content="#0d0a14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#0d0a14;--panel:#1a1426;--ink:#f6efdc;--dim:#a99fb8;--gold:#f2c14e;--gold2:#ffe9a8;--safe:#5fd0a0;--warn:#ff9f43;--bad:#ff4d5e;--line:#33284a}
+:root:not([data-theme="dark"]){}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fbf5e6;--panel:#fffaf0;--ink:#2a2036;--dim:#6b5f7a;--gold:#b8860b;--gold2:#7a5a00;--line:#e4d6b0}}
+:root[data-theme="dark"]{--bg:#0d0a14;--panel:#1a1426;--ink:#f6efdc;--dim:#a99fb8;--gold:#f2c14e;--gold2:#ffe9a8;--line:#33284a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Georgia,"Times New Roman",serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:480px;margin:0 auto;padding:12px 16px 28px}
+h1{font:600 28px/1 Georgia,serif;letter-spacing:.04em;margin:0;text-align:center;color:var(--gold)}
+h1 span{font-size:.8em}
+.tag{text-align:center;color:var(--dim);margin:4px 0 0;font-size:14px}
+.logo{display:block;margin:0 auto;width:min(86vw,340px);height:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);padding:11px 14px;min-height:44px}
+button.main{background:var(--gold);color:#241a05;font-weight:700;width:100%;font-size:18px}
+button.sos{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+#status{display:flex;align-items:center;gap:12px;border-radius:14px;padding:14px;margin-top:14px;border:2px solid var(--safe);transition:border-color .3s}
+#status b{font-size:20px}#dot{width:16px;height:16px;border-radius:50%;background:var(--safe);flex:none}
+#status.watch{border-color:var(--gold)}#status.watch #dot{background:var(--gold)}
+#status.warn{border-color:var(--warn)}#status.warn #dot{background:var(--warn)}
+#status.danger{border-color:var(--bad);animation:p 1s infinite}#status.danger #dot{background:var(--bad)}
+@keyframes p{50%{background:rgba(255,77,94,.18)}}
+@media (prefers-reduced-motion:reduce){#status.danger{animation:none}}
+canvas{width:100%;aspect-ratio:1;display:block;border-radius:50%;background:radial-gradient(circle,#1d1630,#0d0a14);touch-action:manipulation}
+.small{font-size:14px;color:var(--dim)}
+#list div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+#list div:last-child{border:0}
+#escape{display:none}#escape.on{display:block}
+#arrow{width:64px;height:64px;flex:none}
+a.btn{display:block;text-align:center;text-decoration:none;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:11px;min-height:44px;margin-top:8px}
+label{display:flex;gap:10px;align-items:center;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+#count{display:none;background:var(--bad);color:#fff;border-radius:14px;padding:14px;margin-top:14px;text-align:center}
+#count.on{display:block}
+.plan b{font-size:18px}.plan .row{margin-top:10px}.plan button{font-weight:700}
+input.f{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:inherit;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<svg class="logo" viewBox="0 0 340 230" role="img" aria-label="Angel wings around a human eye, with an armored body and golden light behind">
+<defs>
+<radialGradient id="glow" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="#fff3bf"/><stop offset=".35" stop-color="#f2c14e" stop-opacity=".85"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
+<linearGradient id="wing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#e0a92f"/></linearGradient>
+<linearGradient id="arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde6"/><stop offset="1" stop-color="#6c7488"/></linearGradient>
+</defs>
+<circle cx="170" cy="112" r="112" fill="url(#glow)"/>
+<g stroke="#f2c14e" stroke-width="1.5" stroke-linejoin="round">
+<g id="w" fill="url(#wing)">
+<path d="M150 98 C110 40 50 30 8 52 C34 56 48 66 52 78 C36 76 22 80 12 90 C38 90 52 98 58 110 C44 112 34 118 28 128 C52 124 70 130 80 142 C72 146 66 152 64 160 C100 150 128 140 150 128Z"/>
+<path d="M146 104 C112 64 70 56 40 64M144 116 C104 90 66 86 36 94M142 128 C112 114 84 114 60 122" fill="none" stroke-width="1"/>
+</g>
+<use href="#w" transform="translate(340 0) scale(-1 1)"/>
+</g>
+<path d="M138 130 L202 130 L214 150 L206 216 L134 216 L126 150Z" fill="url(#arm)" stroke="#f6efdc" stroke-width="1.2" opacity=".92"/>
+<path d="M126 150 C108 146 100 134 112 126 L138 130Z M214 150 C232 146 240 134 228 126 L202 130Z" fill="url(#arm)" stroke="#f6efdc" stroke-width="1.2"/>
+<path d="M170 132 V214 M146 160 H194 M148 184 H192" stroke="#3b4256" stroke-width="1.5" fill="none"/>
+<path d="M120 112 Q170 56 220 112 Q170 160 120 112Z" fill="#fffaf0" stroke="#241a05" stroke-width="2.5"/>
+<circle cx="170" cy="112" r="25" fill="#2a8c82"/><circle cx="170" cy="112" r="25" fill="none" stroke="#14584f" stroke-width="2"/>
+<circle cx="170" cy="112" r="11" fill="#0a0710"/><circle cx="162" cy="104" r="5" fill="#fff"/>
+</svg>
+<h1>Angel E<span>y</span>E</h1>
+<p class="tag">Warns you when danger is near. Shows you the way out.</p>
+
+<div class="panel">
+<button class="main" id="go">Start guarding</button>
+<p class="small" id="gps" style="margin:10px 0 0">GPS is off. Tap Start guarding to turn it on.</p>
+<div class="row" style="margin-top:10px"><button id="clear">Clear zones</button></div>
+</div>
+
+<div id="status"><span id="dot"></span><div><b id="sTitle">Standing by</b><div class="small" id="sText">No danger zones marked.</div></div></div>
+<div id="count"><b>Alerting authorities in <span id="n">10</span>s</b><br><button id="cancel" style="margin-top:8px;color:#fff;border-color:#fff">Cancel</button></div>
+
+<div class="panel">
+<canvas id="radar" width="600" height="600" aria-label="Radar showing you at the center and danger zones around you"></canvas>
+<p class="small" style="margin:10px 0 0">Radar range 500 m, north up. Tap the radar to mark a danger zone there. The screen stays on while guarding.</p>
+</div>
+
+<div class="panel" id="escape">
+<div style="display:flex;gap:12px;align-items:center">
+<svg id="arrow" viewBox="0 0 64 64"><g id="ar"><circle cx="32" cy="32" r="30" fill="none" stroke="#f2c14e" stroke-width="2"/><path d="M32 8 L44 36 L32 30 L20 36Z" fill="#f2c14e"/></g></svg>
+<div><b id="eT">Head away</b><div class="small" id="eD"></div></div>
+</div>
+<a class="btn" id="maps" target="_blank" rel="noopener">Open walking route</a>
+</div>
+
+<div class="panel">
+<b>If you are in danger</b>
+<div class="row" style="margin:10px 0 0"><button class="sos" id="call">Call emergency</button><button id="sms">Text my location</button></div>
+<label style="margin-top:12px"><input type="checkbox" id="auto" checked> Count down and alert authorities at danger level</label>
+<label style="margin-top:8px"><input type="checkbox" id="guide" checked> Guide me away from danger</label>
+<div class="small" style="margin-top:8px">Emergency number</div>
+<input id="num" value="911" inputmode="tel" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:inherit">
+</div>
+
+<div class="panel"><b>Trusted contact</b><div class="small">Text your location to someone you choose. Authorities are not alerted.</div><input class="f" id="ct" inputmode="tel" placeholder="Contact phone number" aria-label="Trusted contact phone number"><button id="tc" style="width:100%;margin-top:8px">Text my location to contact</button><div class="small" id="tcN" style="margin-top:6px">Your phone opens a text with a map link. You tap Send. This page cannot text in the background.</div></div>
+<div class="panel"><b>Danger zones</b><div id="list" class="small" style="margin-top:6px">None yet.</div></div>
+<p class="small">Angel EyE only knows about zones you mark and your own GPS. It cannot detect threats by itself and does not replace calling emergency services.</p>
+</main>
+<script>
+(function(){
+var cv=document.getElementById('radar'),cx=cv.getContext('2d'),R=500;
+var me=null,hist=[],zones=[],watch=null,demo=null,cd=null,lastLevel=0,zid=1,heading=null;
+var $=function(i){return document.getElementById(i)};
+function rad(d){return d*Math.PI/180}
+function dist(a,b){var dl=rad(b.lat-a.lat),dn=rad(b.lon-a.lon),x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)*Math.sin(dn/2);return 12742000*Math.asin(Math.sqrt(x))}
+function bear(a,b){var y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function dest(a,br,m){var d=m/6371000,b=rad(br),l1=rad(a.lat),n1=rad(a.lon),l2=Math.asin(Math.sin(l1)*Math.cos(d)+Math.cos(l1)*Math.sin(d)*Math.cos(b)),n2=n1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(l1),Math.cos(d)-Math.sin(l1)*Math.sin(l2));return{lat:l2*180/Math.PI,lon:n2*180/Math.PI}}
+function card(b){return['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(b/45)%8]}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+.35)}catch(e){}}
+function setMe(p){me=p;hist.push({t:Date.now(),p:p,d:{}});if(hist.length>8)hist.shift();update()}
+function update(){
+ if(!me){draw();return}
+ var worst=0,wz=null,wd=1e9,eta=null;
+ zones.forEach(function(z){
+  var d=dist(me,z),prev=z.last;z.d=d;
+  var spd=null;
+  if(prev){var dt=(Date.now()-prev.t)/1000;if(dt>0.5)spd=(prev.d-d)/dt}
+  z.last={t:Date.now(),d:d};z.spd=spd!==null?(z.spd!==undefined?z.spd*.6+spd*.4:spd):z.spd;
+  var e=z.spd>0.2?(d-z.r)/z.spd:null,lv=0;
+  if(d<z.r+60)lv=3;else if(d<z.r+150||(e!==null&&e<45))lv=2;else if(d<z.r+300||(z.spd>0.2&&d<R))lv=1;
+  z.lv=lv;z.eta=e;
+  if(lv>worst||(lv===worst&&d<wd)){worst=lv;wz=z;wd=d}
+ });
+ render(worst,wz);draw();
+}
+function render(lv,z){
+ var s=$('status');s.className=['','watch','warn','danger'][lv];
+ var t=['Clear','Danger in the area','Danger approaching','Danger is close'][lv];
+ if(!zones.length){t='Standing by'}
+ $('sTitle').textContent=t;
+ var txt=zones.length?'':'No danger zones marked.';
+ if(z){txt=z.name+' is '+Math.round(z.d)+' m '+card(bear(me,z))+' of you.';if(z.eta!==null&&z.eta>0)txt+=' Closing in about '+Math.max(1,Math.round(z.eta))+' s.';else if(z.spd>0.2)txt+=' You are inside the danger radius.'}
+ $('sText').textContent=txt;
+ var esc=$('escape');
+ if(z&&lv>=1&&$('guide').checked){
+  var away=(bear(me,z)+180)%360,tgt=dest(me,away,400);
+  esc.classList.add('on');$('ar').setAttribute('transform','rotate('+(away-(heading||0))+' 32 32)');
+  $('eT').textContent='Head '+card(away);
+  $('eD').textContent=heading===null?'Walk '+card(away)+', away from the danger. About 400 m to a safer spot.':'Arrow follows your phone heading.';
+  $('maps').href='https://www.google.com/maps/dir/?api=1&destination='+tgt.lat.toFixed(6)+','+tgt.lon.toFixed(6)+'&travelmode=walking';
+ }else esc.classList.remove('on');
+ if(lv>lastLevel&&lv>=2){beep();if(navigator.vibrate)navigator.vibrate([300,120,300])}
+ if(lv===3&&lastLevel<3&&$('auto').checked&&!cd)startCd();
+ if(lv<3&&cd&&lv<2)stopCd();
+ lastLevel=lv;
+ var l=$('list');l.innerHTML=zones.length?'':'None yet.';
+ zones.forEach(function(q){var r=document.createElement('div');r.textContent=q.name+(q.d!==undefined?' — '+Math.round(q.d)+' m':'');var b=document.createElement('button');b.textContent='Remove';b.style.minHeight='36px';b.onclick=function(){zones=zones.filter(function(x){return x!==q});update()};r.appendChild(b);l.appendChild(r)});
+}
+function draw(){
+ var w=600,c=300;cx.clearRect(0,0,w,w);
+ cx.strokeStyle='rgba(242,193,78,.35)';cx.lineWidth=1.5;
+ [100,200,300].forEach(function(r){cx.beginPath();cx.arc(c,c,r,0,7);cx.stroke()});
+ cx.beginPath();cx.moveTo(c,0);cx.lineTo(c,w);cx.moveTo(0,c);cx.lineTo(w,c);cx.stroke();
+ cx.fillStyle='#f2c14e';cx.font='20px Georgia';cx.fillText('N',c-7,22);
+ var sw=(Date.now()/12)%360;var g=cx.createConicGradient?cx.createConicGradient(rad(sw),c,c):null;
+ if(g){g.addColorStop(0,'rgba(242,193,78,.28)');g.addColorStop(.12,'rgba(242,193,78,0)');g.addColorStop(1,'rgba(242,193,78,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c,c,300,0,7);cx.fill()}
+ zones.forEach(function(z){if(!me)return;var d=dist(me,z),b=rad(bear(me,z)),k=300/R,x=c+Math.sin(b)*d*k,y=c-Math.cos(b)*d*k;
+  var col=['#5fd0a0','#f2c14e','#ff9f43','#ff4d5e'][z.lv||0];
+  cx.fillStyle=col+'44';cx.strokeStyle=col;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,Math.max(8,z.r*k),0,7);cx.fill();cx.stroke();
+  cx.fillStyle=col;cx.beginPath();cx.arc(x,y,6,0,7);cx.fill()});
+ cx.fillStyle='#fff3bf';cx.beginPath();cx.arc(c,c,9,0,7);cx.fill();cx.strokeStyle='#f2c14e';cx.lineWidth=3;cx.beginPath();cx.arc(c,c,16,0,7);cx.stroke();
+ if(!me){cx.fillStyle='#a99fb8';cx.font='24px Georgia';cx.textAlign='center';cx.fillText('Waiting for GPS',c,c+60);cx.textAlign='left'}
+}
+cv.addEventListener('click',function(e){
+ if(!me)return;var r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*600-300,py=(e.clientY-r.top)/r.height*600-300;
+ var m=Math.sqrt(px*px+py*py)*R/300,b=(Math.atan2(px,-py)*180/Math.PI+360)%360,p=dest(me,b,m);
+ zones.push({lat:p.lat,lon:p.lon,r:40,name:'Danger zone '+(zid++)});update()});
+function startCd(){var n=10;$('count').classList.add('on');$('n').textContent=n;cd=setInterval(function(){n--;$('n').textContent=n;if(n<=0){stopCd();alertAuth()}},1000)}
+function stopCd(){clearInterval(cd);cd=null;$('count').classList.remove('on')}
+function locText(){return 'I need help. My location: '+(me?'https://maps.google.com/?q='+me.lat.toFixed(6)+','+me.lon.toFixed(6):'unknown')+' (sent by Angel EyE)'}
+function alertAuth(){var n=$('num').value.replace(/[^0-9+]/g,'')||'911';location.href='tel:'+n}
+$('cancel').onclick=stopCd;$('call').onclick=alertAuth;
+$('sms').onclick=function(){var n=$('num').value.replace(/[^0-9+]/g,'')||'911';location.href='sms:'+n+'?&body='+encodeURIComponent(locText())};
+$('guide').onchange=update;
+$('go').onclick=function(){
+ if(demo)stopDemo();
+ if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;$('go').textContent='Start guarding';$('gps').textContent='GPS is off.';return}
+ if(!navigator.geolocation){$('gps').textContent='This device has no GPS.';return}
+ $('gps').textContent='Finding your location…';
+ watch=navigator.geolocation.watchPosition(function(p){$('go').textContent='Stop guarding';$('gps').textContent='Guarding. GPS accuracy about '+Math.round(p.coords.accuracy)+' m.';setMe({lat:p.coords.latitude,lon:p.coords.longitude})},function(){$('gps').textContent='Location is blocked. Allow location access for this app in your phone settings.';watch=null},{enableHighAccuracy:true,maximumAge:1000});
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen')}catch(e){}
+ window.addEventListener('deviceorientationabsolute',function(e){if(e.alpha!==null){heading=360-e.alpha}},true);
+};
+function stopDemo(){clearInterval(demo);demo=null;$('demo').textContent='Run demo'}
+$('clear').onclick=function(){zones=[];stopCd();lastLevel=0;update()};
+var PAY_LINKS={monthly:'',yearly:''};/* paste your Stripe, PayPal or Gumroad links here */
+var K='angelEyeSub',DAY=864e5;
+function ld(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}}
+function sv(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+function st(){var s=ld();if(!s)return{k:'new'};if(s.paid)return{k:'paid',plan:s.plan};var l=3*DAY-(Date.now()-s.start);return l>0?{k:'trial',d:Math.ceil(l/DAY)}:{k:'expired'}}
+function ok(){var k=st().k;return k==='trial'||k==='paid'}
+function btn(t,f,c){var b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;$('pB').appendChild(b)}
+function sub(p){var l=PAY_LINKS[p];if(l){window.open(l,'_blank','noopener');return}sv({paid:true,plan:p});plan()}
+function plan(){var s=st();$('pB').innerHTML='';
+ if(s.k==='new'){$('pT').textContent='Start your 3-day free trial';$('pD').textContent='Then $4.99 a month. Cancel anytime.';btn('Start free trial',function(){sv({start:Date.now()});plan()},'main')}
+ else if(s.k==='trial'){$('pT').textContent='Free trial: '+s.d+' day'+(s.d>1?'s':'')+' left';$('pD').textContent='Subscribe now to keep Angel EyE after the trial.';btn('$4.99 a month',function(){sub('monthly')});btn('$39.99 a year',function(){sub('yearly')})}
+ else if(s.k==='expired'){$('pT').textContent='Your free trial has ended';$('pD').textContent='Subscribe to turn guarding back on.';btn('$4.99 a month',function(){sub('monthly')},'main');btn('$39.99 a year',function(){sub('yearly')})}
+ else{$('pT').textContent='Subscribed ('+s.plan+')';$('pD').textContent='Angel EyE is active.'}}
+function gate(id){var f=$(id).onclick;$(id).onclick=function(e){if(!ok()&&!(id==='go'&&watch!==null)){$('plan').scrollIntoView({behavior:'smooth'});$('pT').textContent=st().k==='new'?'Start your free trial to use Angel EyE':'Subscribe to keep using Angel EyE';return}f.call(this,e)}}
+try{$('ct').value=localStorage.getItem('angelEyeContact')||''}catch(e){}
+$('ct').onchange=function(){try{localStorage.setItem('angelEyeContact',this.value)}catch(e){}};
+$('tc').onclick=function(){var n=$('ct').value.replace(/[^0-9+]/g,'');if(!n){$('tcN').textContent='Enter a phone number first.';return}location.href='sms:'+n+'?&body='+encodeURIComponent(locText())};
+setInterval(draw,80);draw();
+})();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
